@@ -14,17 +14,14 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
 import { Textarea } from "@/components/ui/textarea"
-import {
-  AusstattungListe,
-  RaumMonogramm,
-  VerfuegbarkeitsBadge,
-} from "@/components/raum-bausteine"
+import { AusstattungListe, RaumMonogramm } from "@/components/raum-bausteine"
+import { VerfuegbarkeitsBadge } from "@/features/raeume/components/verfuegbarkeits-badge"
 import { useLayout } from "@/components/app-layout"
 import { formatDatumLang, formatZeitraum } from "@/lib/format"
+import { istVerfuegbar } from "@/features/raeume/verfuegbarkeit"
 import {
   getBelegungen,
   getStandort,
-  istVerfuegbar,
   toMinutes,
   type Buchung,
   type Konferenzraum,

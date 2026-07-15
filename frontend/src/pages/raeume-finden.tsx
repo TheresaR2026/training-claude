@@ -17,18 +17,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import {
-  AusstattungListe,
-  RaumMonogramm,
-  VerfuegbarkeitsBadge,
-} from "@/components/raum-bausteine"
+import { AusstattungListe, RaumMonogramm } from "@/components/raum-bausteine"
+import { VerfuegbarkeitsBadge } from "@/features/raeume/components/verfuegbarkeits-badge"
 import { RaumBuchungDialog } from "@/components/raum-buchung-dialog"
 import { useLayout } from "@/components/app-layout"
 import { formatDauer } from "@/lib/format"
+import { istVerfuegbar } from "@/features/raeume/verfuegbarkeit"
 import {
   getRaeumeByStandort,
   getStandort,
-  istVerfuegbar,
   minutenZuZeit,
   toMinutes,
   zeitSlots,
