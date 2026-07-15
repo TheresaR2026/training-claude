@@ -1,4 +1,4 @@
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { NavLink, Outlet, useOutletContext } from "react-router-dom"
 import { CalendarCheck, MapPin, Menu } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -74,16 +74,19 @@ export function AppLayout() {
   )
 
   // Nachts schaltet die App in den Dark-Mode, damit Inhalte auf dem
-  // dunkelblauen Nachthimmel lesbar bleiben.
+  // dunkelblauen Nachthimmel lesbar bleiben. Die Klasse landet auf <html>,
+  // damit auch per Portal gerenderte Elemente (Dialoge, Sheets, Dropdowns,
+  // Tooltips) und der Seitenhintergrund mitschalten.
   const nacht = istNachtStunde(zeit)
 
+  useEffect(() => {
+    const wurzel = document.documentElement
+    wurzel.classList.toggle("dark", nacht)
+    return () => wurzel.classList.remove("dark")
+  }, [nacht])
+
   return (
-    <div
-      className={cn(
-        "relative flex min-h-svh flex-col bg-background",
-        nacht && "dark",
-      )}
-    >
+    <div className="relative flex min-h-svh flex-col bg-background">
       {/* Hintergrund richtet sich nach der gewählten Uhrzeit */}
       <ZeitHintergrund zeit={zeit} />
 
