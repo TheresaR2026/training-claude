@@ -12,6 +12,26 @@ export function istNachtStunde(zeit: string): boolean {
 }
 
 /**
+ * Farbe der Sonne über den Tag: interpoliert `t` (0 = Morgen, 0.5 = Mittag,
+ * 1 = Abend) zwischen drei Stützfarben in OKLCH – weiches Morgenorange,
+ * helle goldene Mittagssonne und tiefes Abendrot. Rückgabe: [L, C, H].
+ */
+function sonnenFarbe(t: number): [number, number, number] {
+  const morgen: [number, number, number] = [0.92, 0.11, 42] // pfirsichfarbener Sonnenaufgang
+  const mittag: [number, number, number] = [0.97, 0.085, 92] // helle, goldgelbe Mittagssonne
+  const abend: [number, number, number] = [0.85, 0.17, 27] // tiefes Orangerot am Abend
+
+  const [von, bis, lokal] =
+    t < 0.5 ? [morgen, mittag, t / 0.5] : [mittag, abend, (t - 0.5) / 0.5]
+
+  return [
+    von[0] + (bis[0] - von[0]) * lokal,
+    von[1] + (bis[1] - von[1]) * lokal,
+    von[2] + (bis[2] - von[2]) * lokal,
+  ]
+}
+
+/**
  * Tageslicht: eine warme Lichtquelle, die morgens von rechts kommt und im
  * Laufe des Tages im Bogen nach links wandert (wie die Sonne am Himmel).
  * `t` läuft von 0 (früher Morgen, rechts) bis 1 (Abend, links).
@@ -20,11 +40,10 @@ function TagLicht({ t }: { t: number }) {
   const x = 88 - t * 76 // 88 % (rechts) -> 12 % (links)
   const naehe = 1 - Math.abs(2 * t - 1) // 0 an den Rändern, 1 mittags
   const y = 58 - naehe * 46 // tief (58 %) am Morgen/Abend, hoch (12 %) mittags
-  const hue = 45 + naehe * 40 // orange (45) -> goldgelb (85) zur Mittagszeit
-  const chroma = 0.14 - naehe * 0.06
 
-  const kern = `oklch(0.96 ${chroma} ${hue})`
-  const schein = `oklch(0.9 ${chroma} ${hue})`
+  const [l, c, h] = sonnenFarbe(t)
+  const kern = `oklch(${l} ${c} ${h})`
+  const schein = `oklch(${l - 0.06} ${c} ${h})`
   const gemeinsam =
     "absolute -translate-x-1/2 -translate-y-1/2 rounded-full transition-all duration-1000 ease-in-out"
 
