@@ -7,6 +7,9 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     host: "0.0.0.0",
+    // Zugriff über die GitHub-Codespaces-Weiterleitung erlauben. Der führende
+    // Punkt erlaubt die Domain und alle Subdomains (jeder Codespace-Name).
+    allowedHosts: [".app.github.dev"],
     // Leitet API-Aufrufe im Dev-Betrieb an den Booking Service weiter,
     // sodass das Frontend same-origin `/api/...` aufrufen kann (kein CORS).
     proxy: {

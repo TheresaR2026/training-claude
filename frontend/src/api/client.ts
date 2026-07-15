@@ -6,9 +6,11 @@
  * `fetch` direkt (siehe .claude/rules/frontend/api-dtos.md).
  */
 
-// Basis-URL der API. Im Dev-Betrieb leitet der Vite-Proxy `/api` an den
-// Booking Service (localhost:8080) weiter; per VITE_API_BASE_URL überschreibbar.
-const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "/api"
+// Basis-URL der API. Ist VITE_API_BASE_URL gesetzt (z. B. auf die öffentliche
+// Backend-Codespace-URL), ruft das Frontend das Backend direkt auf. Sonst wird
+// relativ `/api` genutzt – im Dev-Betrieb leitet der Vite-Proxy das an den
+// Booking Service (localhost:8080) weiter. `||` fängt auch einen leeren Wert ab.
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || "/api"
 
 /** Fehler einer API-Antwort mit HTTP-Status. */
 export class ApiError extends Error {
