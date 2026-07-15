@@ -73,10 +73,11 @@ Nachteile:
 
 ## Entscheidung
 
-Der Booking Service wird mit **Java 21 + Spring Boot 3** umgesetzt. Als dateibasierte
-Datenbank kommt **H2** (File-Modus) zum Einsatz, angebunden über **Spring Data JPA**. Die
-REST-API wird mit Spring Web bereitgestellt; die API-Spezifikation wird als OpenAPI-Dokument
-(via `springdoc`) gepflegt.
+Der Booking Service wird mit **Java 21 + Spring Boot 4** umgesetzt (bei der Umsetzung
+lieferte Spring Initializr Spring Boot 4.1.0 als aktuelle GA-Version; Spring Framework 7).
+Als dateibasierte Datenbank kommt **H2** (File-Modus) zum Einsatz, angebunden über
+**Spring Data JPA**. Die REST-API wird mit Spring Web bereitgestellt; die API-Spezifikation
+wird als OpenAPI-Dokument (via `springdoc`) gepflegt.
 
 Der Quellcode liegt unter `backend/`.
 
@@ -105,8 +106,9 @@ Der Quellcode liegt unter `backend/`.
   Entwickler sind sowohl intern als auch am Markt gut zu finden.
 - **Dokumentation:** Offizielle Spring-Dokumentation, Spring Guides und eine große Community
   (Stack Overflow, Baeldung) bieten sehr umfangreiche Ressourcen. Zu beachten ist, dass viel
-  veraltetes Material zu Spring Boot 2 (`javax.*`) kursiert — es ist auf Spring Boot 3
-  (`jakarta.*`) zu achten.
+  veraltetes Material zu Spring Boot 2 (`javax.*`) kursiert — es ist auf Spring Boot 3/4
+  (`jakarta.*`, Spring Framework 6/7) zu achten. Spring Boot 4 hat zudem einige Starter
+  umbenannt (z. B. `spring-boot-starter-web` → `spring-boot-starter-webmvc`).
 - **Austauschbarkeit von H2:** H2 ist bewusst nur für die Prototyping-Phase gewählt und nicht
   für produktiven Betrieb unter Last gedacht. Durch die JPA-Abstraktion ist der spätere
   Wechsel auf eine produktive Datenbank (z. B. PostgreSQL) mit geringem Aufwand möglich — die
