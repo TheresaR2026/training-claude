@@ -2,23 +2,26 @@ import { useMemo } from "react"
 
 const EMOJIS = ["🐯", "🐅", "🎉", "✨"]
 
+// Erzeugt die zufälligen Regen-Teilchen. Bewusst unrein (Math.random) und daher
+// außerhalb der Render-Funktion – für ein rein dekoratives Easter Egg genügt
+// eine pro Mount stabile Zufallsverteilung (via useMemo).
+function erzeugeTeilchen() {
+  return Array.from({ length: 30 }, (_, i) => ({
+    id: i,
+    left: Math.random() * 100,
+    delay: Math.random() * 0.9,
+    dauer: 2.5 + Math.random() * 2.5,
+    emoji: EMOJIS[Math.floor(Math.random() * EMOJIS.length)],
+    groesse: 1.4 + Math.random() * 1.6,
+  }))
+}
+
 /**
  * Easter Egg: Ein Regen aus Tigern (Hommage an Calvin & Hobbes),
  * der kurz über den Bildschirm fällt. Rein dekorativ, nicht klickbar.
  */
 export function TigerRegen() {
-  const teilchen = useMemo(
-    () =>
-      Array.from({ length: 30 }, (_, i) => ({
-        id: i,
-        left: Math.random() * 100,
-        delay: Math.random() * 0.9,
-        dauer: 2.5 + Math.random() * 2.5,
-        emoji: EMOJIS[Math.floor(Math.random() * EMOJIS.length)],
-        groesse: 1.4 + Math.random() * 1.6,
-      })),
-    [],
-  )
+  const teilchen = useMemo(() => erzeugeTeilchen(), [])
 
   return (
     <div className="pointer-events-none fixed inset-0 z-[100] overflow-hidden">

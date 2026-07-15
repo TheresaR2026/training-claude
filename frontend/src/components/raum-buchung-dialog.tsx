@@ -51,9 +51,11 @@ export function RaumBuchungDialog({
   const [notiz, setNotiz] = useState("")
   const [bestaetigung, setBestaetigung] = useState<Buchung | null>(null)
 
-  // Formular bei jedem Öffnen zurücksetzen.
+  // Formular bei jedem Öffnen zurücksetzen (bewusste Synchronisation mit dem
+  // von außen gesteuerten `open`-Zustand).
   useEffect(() => {
     if (open) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setMeetingtitel("")
       setNotiz("")
       setBestaetigung(null)

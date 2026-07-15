@@ -12,6 +12,9 @@ export function useHello() {
 
   useEffect(() => {
     let aktiv = true
+    // Ladezustand vor dem Abruf setzen (Standard-Fetch-Muster); bei erneutem
+    // Lauf soll wieder „lädt" gelten.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true)
     getHello()
       .then((text) => aktiv && setData(text))

@@ -63,20 +63,22 @@ function TagLicht({ t }: { t: number }) {
   )
 }
 
+// Erzeugt die zufälligen Sterne. Bewusst unrein (Math.random) und daher
+// außerhalb der Render-Funktion – eine pro Mount stabile Verteilung genügt.
+function erzeugeSterne() {
+  return Array.from({ length: 48 }, (_, i) => ({
+    id: i,
+    left: Math.random() * 100,
+    top: Math.random() * 100,
+    size: 1 + Math.random() * 1.6,
+    delay: Math.random() * 3.5,
+    dauer: 2.5 + Math.random() * 3,
+  }))
+}
+
 /** Nachthimmel: dezentes Dunkelblau mit ein paar funkelnden Sternen. */
 function NachtHimmel() {
-  const sterne = useMemo(
-    () =>
-      Array.from({ length: 48 }, (_, i) => ({
-        id: i,
-        left: Math.random() * 100,
-        top: Math.random() * 100,
-        size: 1 + Math.random() * 1.6,
-        delay: Math.random() * 3.5,
-        dauer: 2.5 + Math.random() * 3,
-      })),
-    [],
-  )
+  const sterne = useMemo(() => erzeugeSterne(), [])
 
   return (
     <>
