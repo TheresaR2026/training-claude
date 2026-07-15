@@ -168,3 +168,20 @@
 .animate-calvin-pop {
   animation: calvin-pop 0.4s ease-out forwards;
 }
+
+/* Nachthimmel: dezent funkelnde Sterne */
+@keyframes stern-blinken {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.animate-stern-blinken {
+  animation-name: stern-blinken;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}

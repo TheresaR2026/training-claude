@@ -3,14 +3,9 @@ import { NavLink, Outlet, useOutletContext } from "react-router-dom"
 import { CalendarCheck, MapPin, Menu } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { TigerRegen } from "@/components/tiger-regen"
+import { ZeitHintergrund, istNachtStunde } from "@/components/zeit-hintergrund"
+import { StandortKarte } from "@/components/standort-karte"
 import { Button } from "@/components/ui/button"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
 import {
   Sheet,
   SheetContent,
@@ -18,12 +13,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
-import {
-  getStandort,
-  meineBuchungen,
-  standorte,
-  type Buchung,
-} from "@/lib/mock-data"
+import { meineBuchungen, type Buchung } from "@/lib/mock-data"
 
 /** Eingaben für eine neue Raumbuchung. */
 export type NeueBuchung = Omit<Buchung, "id">
@@ -36,6 +26,9 @@ export interface LayoutContext {
   buchungen: Buchung[]
   /** Legt eine neue Buchung an und gibt sie zurück. */
   bucheRaum: (neu: NeueBuchung) => Buchung
+  /** Aktuell gewählte Startzeit – steuert u.a. den Tageszeit-Hintergrund. */
+  zeit: string
+  setZeit: (zeit: string) => void
 }
 
 /** Zugriff auf den aktiven Standort aus einer Seite heraus. */
@@ -52,6 +45,7 @@ export function AppLayout() {
   const [standortId, setStandortId] = useState("koeln")
   const [mobileOpen, setMobileOpen] = useState(false)
   const [buchungen, setBuchungen] = useState<Buchung[]>(meineBuchungen)
+  const [zeit, setZeit] = useState("09:00")
 
   const bucheRaum = (neu: NeueBuchung): Buchung => {
     const buchung: Buchung = { ...neu, id: `b-${Date.now()}` }
@@ -75,38 +69,23 @@ export function AppLayout() {
     }
   }
 
-  const standortSelect = (
-    <Select
-      value={standortId}
-      onValueChange={(value) => value && setStandortId(value)}
-    >
-      <SelectTrigger className="w-[180px]">
-        <MapPin className="size-4 opacity-70" />
-        <SelectValue placeholder="Standort wählen">
-          {(value: string) => getStandort(value)?.name ?? "Standort wählen"}
-        </SelectValue>
-      </SelectTrigger>
-      <SelectContent>
-        {standorte.map((s) => (
-          <SelectItem key={s.id} value={s.id}>
-            {s.name}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+  const standortWahl = (
+    <StandortKarte standortId={standortId} onSelect={setStandortId} />
   )
 
+  // Nachts schaltet die App in den Dark-Mode, damit Inhalte auf dem
+  // dunkelblauen Nachthimmel lesbar bleiben.
+  const nacht = istNachtStunde(zeit)
+
   return (
-    <div className="relative flex min-h-svh flex-col bg-background">
-      {/* Dekorative, unscharfe Farbflächen im Hintergrund */}
-      <div
-        aria-hidden
-        className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
-      >
-        <div className="absolute -top-32 -left-32 size-96 rounded-full bg-primary/15 blur-3xl" />
-        <div className="absolute top-32 -right-40 size-[28rem] rounded-full bg-secondary/15 blur-3xl" />
-        <div className="absolute bottom-0 left-1/3 size-80 rounded-full bg-primary/10 blur-3xl" />
-      </div>
+    <div
+      className={cn(
+        "relative flex min-h-svh flex-col bg-background",
+        nacht && "dark",
+      )}
+    >
+      {/* Hintergrund richtet sich nach der gewählten Uhrzeit */}
+      <ZeitHintergrund zeit={zeit} />
 
       {eggAktiv && <TigerRegen />}
 
@@ -149,8 +128,8 @@ export function AppLayout() {
 
           <div className="flex-1" />
 
-          {/* Standort-Selector (immer sichtbar) */}
-          <div className="hidden md:block">{standortSelect}</div>
+          {/* Standort-Wahl (Karte) – rechts in der Kopfzeile */}
+          <div className="hidden md:block">{standortWahl}</div>
 
           {/* Mobile: Burger-Menü */}
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
@@ -175,7 +154,7 @@ export function AppLayout() {
                   <p className="mb-2 text-xs font-medium text-muted-foreground">
                     Standort
                   </p>
-                  {standortSelect}
+                  {standortWahl}
                 </div>
                 <nav className="flex flex-col gap-1">
                   {navLinks.map((link) => (
@@ -212,6 +191,8 @@ export function AppLayout() {
               setStandortId,
               buchungen,
               bucheRaum,
+              zeit,
+              setZeit,
             } satisfies LayoutContext
           }
         />

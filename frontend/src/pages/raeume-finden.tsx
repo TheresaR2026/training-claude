@@ -41,11 +41,10 @@ const DAUER_OPTIONEN = [30, 60, 90, 120, 180, 240]
 const MAX_MINUTE = toMinutes(zeitSlots[zeitSlots.length - 1])
 
 export function RaeumeFindenPage() {
-  const { standortId, buchungen } = useLayout()
+  const { standortId, buchungen, zeit: von, setZeit: setVon } = useLayout()
   const standort = getStandort(standortId)
 
   const [datum, setDatum] = useState("2026-07-14")
-  const [von, setVon] = useState("09:00")
   const [bis, setBis] = useState("10:00")
 
   const [gewaehlterRaum, setGewaehlterRaum] = useState<Konferenzraum | null>(null)

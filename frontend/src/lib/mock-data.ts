@@ -11,6 +11,10 @@ export type Ausstattung =
 export interface Standort {
   id: string
   name: string
+  /** Geografische Länge (für die Standort-Karte). */
+  lon: number
+  /** Geografische Breite (für die Standort-Karte). */
+  lat: number
 }
 
 export interface Konferenzraum {
@@ -43,14 +47,14 @@ export interface Buchung {
 
 // Die acht INNOQ-Standorte (siehe Glossar).
 export const standorte: Standort[] = [
-  { id: "monheim", name: "Monheim" },
-  { id: "berlin", name: "Berlin" },
-  { id: "hamburg", name: "Hamburg" },
-  { id: "koeln", name: "Köln" },
-  { id: "muenchen", name: "München" },
-  { id: "zuerich", name: "Zürich" },
-  { id: "baar", name: "Baar" },
-  { id: "offenbach", name: "Offenbach" },
+  { id: "monheim", name: "Monheim", lon: 6.89, lat: 51.09 },
+  { id: "berlin", name: "Berlin", lon: 13.4, lat: 52.52 },
+  { id: "hamburg", name: "Hamburg", lon: 9.99, lat: 53.55 },
+  { id: "koeln", name: "Köln", lon: 6.96, lat: 50.94 },
+  { id: "muenchen", name: "München", lon: 11.58, lat: 48.14 },
+  { id: "zuerich", name: "Zürich", lon: 8.54, lat: 47.37 },
+  { id: "baar", name: "Baar", lon: 8.53, lat: 47.2 },
+  { id: "offenbach", name: "Offenbach", lon: 8.77, lat: 50.1 },
 ]
 
 export const raeume: Konferenzraum[] = [
@@ -317,12 +321,16 @@ export function istVerfuegbar(
   return !relevante.some((b) => zeitraeumeUeberlappen(von, bis, b.von, b.bis))
 }
 
-/** Auswählbare Zeitslots im Halbstundentakt (08:00–19:00). */
+/**
+ * Auswählbare Zeitslots im Halbstundentakt (06:00–23:30).
+ * Der weite Bereich erlaubt frühe wie späte Buchungen und lässt den
+ * tageszeitabhängigen Hintergrund vom Morgenlicht bis zur Nacht durchlaufen.
+ */
 export const zeitSlots: string[] = (() => {
   const slots: string[] = []
-  for (let h = 8; h <= 19; h++) {
+  for (let h = 6; h <= 23; h++) {
     slots.push(`${String(h).padStart(2, "0")}:00`)
-    if (h < 19) slots.push(`${String(h).padStart(2, "0")}:30`)
+    slots.push(`${String(h).padStart(2, "0")}:30`)
   }
   return slots
 })()
