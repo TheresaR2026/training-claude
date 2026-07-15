@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils"
 import { TigerRegen } from "@/components/tiger-regen"
 import { ZeitHintergrund, istNachtStunde } from "@/components/zeit-hintergrund"
 import { StandortKarte } from "@/components/standort-karte"
+import { BackendVerbindung } from "@/features/system/components/backend-verbindung"
 import { Button } from "@/components/ui/button"
 import {
   Sheet,
@@ -200,6 +201,13 @@ export function AppLayout() {
           }
         />
       </main>
+
+      {/* Verbindungsstatus zum Booking Service (Front-/Backend-Test) */}
+      <footer className="relative z-10 border-t bg-background/80 py-3 backdrop-blur">
+        <div className="mx-auto w-full max-w-6xl px-4">
+          <BackendVerbindung />
+        </div>
+      </footer>
     </div>
   )
 }
