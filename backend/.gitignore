@@ -31,3 +31,6 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Dateibasierte H2-Datenbank (ADR-002, File-Modus)
+/data/
