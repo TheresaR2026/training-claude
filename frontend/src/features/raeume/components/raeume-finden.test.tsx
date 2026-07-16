@@ -95,6 +95,17 @@ describe("RaeumeFindenPage – Kapazitätsfilter (CLVN-004)", () => {
     return screen.getByRole("slider", { hidden: true }) as HTMLInputElement
   }
 
+  // BEKANNTE TEST-GRENZE (jsdom + @base-ui/react Slider):
+  // Der Filter greift bewusst erst beim Loslassen des Sliders (onValueCommitted),
+  // nicht bei jeder Zwischenposition während des Ziehens (onValueChange) – siehe
+  // raeume-finden.tsx. Diese Tests validieren nur das ERGEBNIS des Filterns
+  // (welche Räume sichtbar sind), nicht das "erst beim Loslassen"-Verhalten:
+  // `fireEvent.change` löst am <input type="range"> intern beide Callbacks
+  // (onValueChange UND onValueCommitted) synchron aus. Nur echtes Pointer-Dragging
+  // trennt beide auf – das lässt sich in jsdom (ohne Layout) nicht zuverlässig
+  // nachstellen. Ein Regress "filtert schon während des Ziehens" würde daher hier
+  // NICHT auffallen; die Trennung ist nur manuell/E2E im Browser verifizierbar.
+
   it("blendet zu kleine Räume aus, wenn die Mindestkapazität erhöht wird", () => {
     renderRaeumeFinden()
 
@@ -111,7 +122,11 @@ describe("RaeumeFindenPage – Kapazitätsfilter (CLVN-004)", () => {
 
     fireEvent.change(kapazitaetsSlider(), { target: { value: "12" } })
 
-    expect(screen.getByText(/Mind\. Kapazität: 12/)).toBeInTheDocument()
+    // Der Wert steht in einem eigenen <span> (feste Breite gegen Layout-Sprünge),
+    // daher über den gesamten Label-Text statt eines einzelnen Textknotens prüfen.
+    expect(screen.getByText("Mind. Kapazität:", { exact: false })).toHaveTextContent(
+      "Mind. Kapazität: 12 Personen",
+    )
   })
 
   it("stellt über \"Zurücksetzen\" wieder alle Räume her", async () => {
@@ -126,6 +141,13 @@ describe("RaeumeFindenPage – Kapazitätsfilter (CLVN-004)", () => {
     for (const name of ["Veedel", "Dom", "Rheinblick", "Kranhaus"]) {
       expect(screen.getByText(name)).toBeInTheDocument()
     }
+    // Zurücksetzen muss beide Zustände zurückziehen: die Liste (oben) UND den
+    // Live-Anzeigewert (Label + Slider-Thumb). Sonst bliebe die Anzeige bei 20
+    // stehen, obwohl wieder alle Räume sichtbar sind.
+    expect(screen.getByText("Mind. Kapazität:", { exact: false })).toHaveTextContent(
+      "Mind. Kapazität: 4 Personen",
+    )
+    expect(kapazitaetsSlider().value).toBe("4")
   })
 
   it("stellt dem Slider einen zugänglichen Namen bereit", () => {

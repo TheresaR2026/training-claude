@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react"
 import { Users } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -42,6 +41,11 @@ const DAUER_OPTIONEN = [30, 60, 90, 120, 180, 240]
 // Letzter buchbarer Zeitpunkt (Ende des Slot-Rasters).
 const MAX_MINUTE = toMinutes(zeitSlots[zeitSlots.length - 1])
 
+// Der Slider kann grundsätzlich mehrere Werte tragen; unser Kapazitätsfilter
+// nutzt nur einen. Vereinheitlicht das Auspacken für beide Slider-Callbacks.
+const ersterWert = (wert: number | readonly number[]) =>
+  Array.isArray(wert) ? wert[0] : (wert as number)
+
 export function RaeumeFindenPage() {
   const { standortId, buchungen, zeit: von, setZeit: setVon } = useLayout()
   const standort = getStandort(standortId)
@@ -69,15 +73,27 @@ export function RaeumeFindenPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [standortId])
 
-  // Gewählte Mindestkapazität (CLVN-004). Startet beim kleinsten Raum, sodass
-  // zunächst alle Räume sichtbar sind.
+  // Angewendete Mindestkapazität (CLVN-004). Bestimmt die sichtbare Raumliste
+  // und wird erst beim Loslassen des Sliders aktualisiert (onValueCommitted),
+  // damit die Liste nicht bei jeder Zwischenposition während des Ziehens neu
+  // filtert. Startet beim kleinsten Raum, sodass zunächst alle Räume sichtbar sind.
   const [minKapazitaet, setMinKapazitaet] = useState(minKap)
+  // Live-Anzeigewert des Sliders: folgt dem Ziehen sofort (Thumb + Label),
+  // ohne die Liste zu filtern. Beim Loslassen ziehen beide Werte gleich.
+  const [schieberWert, setSchieberWert] = useState(minKap)
   // Standort-Wechsel ändert den Bereich – Auswahl beim Rendern auf das neue
   // Minimum zurücksetzen (statt via Effekt, siehe React "You Might Not Need an Effect").
   const [vorigerStandort, setVorigerStandort] = useState(standortId)
   if (standortId !== vorigerStandort) {
     setVorigerStandort(standortId)
     setMinKapazitaet(minKap)
+    setSchieberWert(minKap)
+  }
+
+  // Filter zurücksetzen: angewendeten und Live-Wert gemeinsam auf das Minimum.
+  function kapazitaetZuruecksetzen() {
+    setMinKapazitaet(minKap)
+    setSchieberWert(minKap)
   }
 
   const sichtbareRaeume = raeumeMitMindestkapazitaet(raeume, minKapazitaet)
@@ -183,14 +199,15 @@ export function RaeumeFindenPage() {
         </div>
         {maxKap > minKap && (
           <div className="flex flex-col gap-1.5">
-            <div className="flex items-center gap-2">
-              <Label
-                className={kapazitaetsfilterAktiv ? "font-medium text-primary" : undefined}
-              >
-                Mind. Kapazität: {minKapazitaet} Personen
-              </Label>
-              {kapazitaetsfilterAktiv && <Badge>Filter aktiv</Badge>}
-            </div>
+            <Label>
+              Mind. Kapazität:{" "}
+              {/* Feste Breite + tabular-nums: der einstellige→zweistellige
+                  Wechsel (z. B. 4 → 20) darf nichts danach verschieben. */}
+              <span className="inline-block min-w-[2ch] tabular-nums">
+                {schieberWert}
+              </span>{" "}
+              Personen
+            </Label>
             <div className="flex items-center gap-3">
               <Users className="size-4 shrink-0 text-muted-foreground" />
               <Slider
@@ -198,17 +215,18 @@ export function RaeumeFindenPage() {
                 min={minKap}
                 max={maxKap}
                 step={1}
-                value={[minKapazitaet]}
-                onValueChange={(wert) =>
-                  setMinKapazitaet(Array.isArray(wert) ? wert[0] : wert)
-                }
+                value={[schieberWert]}
+                // Während des Ziehens nur den Live-Wert nachführen …
+                onValueChange={(wert) => setSchieberWert(ersterWert(wert))}
+                // … und erst beim Loslassen den Filter anwenden.
+                onValueCommitted={(wert) => setMinKapazitaet(ersterWert(wert))}
                 className="w-[160px]"
               />
               <Button
                 variant="ghost"
                 size="sm"
                 disabled={!kapazitaetsfilterAktiv}
-                onClick={() => setMinKapazitaet(minKap)}
+                onClick={kapazitaetZuruecksetzen}
               >
                 Zurücksetzen
               </Button>
