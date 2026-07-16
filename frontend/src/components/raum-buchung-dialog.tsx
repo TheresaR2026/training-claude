@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
-import { useNavigate } from "react-router-dom"
-import { CalendarDays, CircleCheck, Clock, MapPin, Users } from "lucide-react"
+import { CalendarDays, Clock, MapPin, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -16,6 +15,7 @@ import { Separator } from "@/components/ui/separator"
 import { Textarea } from "@/components/ui/textarea"
 import { AusstattungListe, RaumMonogramm } from "@/components/raum-bausteine"
 import { VerfuegbarkeitsBadge } from "@/features/raeume/components/verfuegbarkeits-badge"
+import { BuchungBestaetigung } from "@/features/buchungen/components/buchung-bestaetigung"
 import { useLayout } from "@/components/app-layout"
 import { ApiError } from "@/api/client"
 import { formatDatumLang, formatZeitraum } from "@/lib/format"
@@ -47,7 +47,6 @@ export function RaumBuchungDialog({
   onOpenChange,
 }: RaumBuchungDialogProps) {
   const { buchungen, bucheRaum } = useLayout()
-  const navigate = useNavigate()
 
   // Zusätzliche Belegungen aus den in dieser Sitzung angelegten Buchungen.
   const zusatzBelegungen = useMemo(
@@ -120,56 +119,11 @@ export function RaumBuchungDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] gap-0 overflow-y-auto p-0 sm:max-w-lg">
         {bestaetigung ? (
-          // --- Buchungsbestätigung (CLVN-020) ---
-          <div className="flex flex-col items-center gap-4 p-6 text-center">
-            <div className="flex size-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-400">
-              <CircleCheck className="size-8" />
-            </div>
-            <div>
-              <DialogTitle className="text-xl">Buchung bestätigt</DialogTitle>
-              <DialogDescription className="mt-1">
-                Dein Konferenzraum ist reserviert.
-              </DialogDescription>
-            </div>
-            <div className="w-full rounded-lg border bg-muted/40 p-4 text-left text-sm">
-              <p className="text-base font-semibold">
-                {raum.name}
-                <span className="font-normal text-muted-foreground">
-                  {" "}
-                  · {standort?.name}
-                </span>
-              </p>
-              <p className="mt-1 text-muted-foreground">
-                {formatDatumLang(bestaetigung.datum)}
-              </p>
-              <p className="text-muted-foreground">
-                {formatZeitraum(bestaetigung.von, bestaetigung.bis)}
-              </p>
-              <Separator className="my-3" />
-              <p>
-                <span className="text-muted-foreground">Meeting: </span>
-                {bestaetigung.meetingtitel}
-              </p>
-              {bestaetigung.notiz && (
-                <p className="mt-1">
-                  <span className="text-muted-foreground">Notiz: </span>
-                  {bestaetigung.notiz}
-                </p>
-              )}
-            </div>
-            <div className="flex w-full flex-col gap-2 sm:flex-row">
-              <Button
-                variant="outline"
-                className="flex-1"
-                onClick={() => onOpenChange(false)}
-              >
-                Weitere Buchung
-              </Button>
-              <Button className="flex-1" onClick={() => navigate("/meine-buchungen")}>
-                Zu Meine Buchungen
-              </Button>
-            </div>
-          </div>
+          // Buchungsbestätigung (CLVN-020)
+          <BuchungBestaetigung
+            buchung={bestaetigung}
+            onWeitereBuchung={() => onOpenChange(false)}
+          />
         ) : (
           // --- Raumdetails & Buchungsformular ---
           <>
