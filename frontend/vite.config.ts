@@ -11,9 +11,8 @@ export default defineConfig({
     setupFiles: "./src/setupTests.ts",
     coverage: {
       provider: "v8",
-      // `all` zählt auch ungetestete Dateien mit, damit die Quote nicht durch
-      // uncovered Code geschönt wird.
-      all: true,
+      // `include` zählt (seit Vitest 4, ohne das entfernte `all`) auch ungetestete
+      // Dateien mit, damit die Quote nicht durch uncovered Code geschönt wird.
       include: ["src/**"],
       // Nicht sinnvoll testbarer bzw. querschnittlicher Code: generierte/rein
       // deklarative Dateien, der Vite-Einstieg, die Testinfrastruktur und die
