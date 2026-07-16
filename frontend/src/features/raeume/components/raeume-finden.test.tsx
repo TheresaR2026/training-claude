@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { render, screen, within } from "@testing-library/react"
+import { fireEvent, render, screen, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { MemoryRouter, Outlet, Route, Routes } from "react-router-dom"
 import { RaeumeFindenPage } from "@/pages/raeume-finden"
 import type { LayoutContext } from "@/components/app-layout"
@@ -70,5 +71,56 @@ describe("RaeumeFindenPage – Verfügbarkeit (CLVN-010)", () => {
     ]
     renderRaeumeFinden({ buchungen })
     expect(within(raumKarte("Veedel")).getByText("Belegt")).toBeInTheDocument()
+  })
+})
+
+describe("RaeumeFindenPage – Kapazitätsfilter (CLVN-004)", () => {
+  // Standort Köln: Veedel (4), Dom (6), Rheinblick (12), Kranhaus (20).
+  // Der Slider läuft von der kleinsten (4) bis zur größten (20) Kapazität.
+
+  it("zeigt standardmäßig alle Räume des Standorts", () => {
+    renderRaeumeFinden()
+    for (const name of ["Veedel", "Dom", "Rheinblick", "Kranhaus"]) {
+      expect(screen.getByText(name)).toBeInTheDocument()
+    }
+  })
+
+  // Der base-ui-Slider rendert ein verstecktes <input type="range">; in jsdom
+  // bleibt der Thumb ohne Layout unsichtbar, daher hidden: true.
+  function kapazitaetsSlider(): HTMLInputElement {
+    return screen.getByRole("slider", { hidden: true }) as HTMLInputElement
+  }
+
+  it("blendet zu kleine Räume aus, wenn die Mindestkapazität erhöht wird", () => {
+    renderRaeumeFinden()
+
+    fireEvent.change(kapazitaetsSlider(), { target: { value: "20" } })
+
+    expect(screen.getByText("Kranhaus")).toBeInTheDocument()
+    expect(screen.queryByText("Veedel")).not.toBeInTheDocument()
+    expect(screen.queryByText("Dom")).not.toBeInTheDocument()
+    expect(screen.queryByText("Rheinblick")).not.toBeInTheDocument()
+  })
+
+  it("macht die aktive Mindestkapazität sichtbar", () => {
+    renderRaeumeFinden()
+
+    fireEvent.change(kapazitaetsSlider(), { target: { value: "12" } })
+
+    expect(screen.getByText(/Mind\. Kapazität: 12/)).toBeInTheDocument()
+  })
+
+  it("stellt über \"Zurücksetzen\" wieder alle Räume her", async () => {
+    const user = userEvent.setup()
+    renderRaeumeFinden()
+
+    fireEvent.change(kapazitaetsSlider(), { target: { value: "20" } })
+    expect(screen.queryByText("Veedel")).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole("button", { name: "Zurücksetzen" }))
+
+    for (const name of ["Veedel", "Dom", "Rheinblick", "Kranhaus"]) {
+      expect(screen.getByText(name)).toBeInTheDocument()
+    }
   })
 })
