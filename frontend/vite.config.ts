@@ -9,6 +9,28 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     setupFiles: "./src/setupTests.ts",
+    coverage: {
+      provider: "v8",
+      // `all` zählt auch ungetestete Dateien mit, damit die Quote nicht durch
+      // uncovered Code geschönt wird.
+      all: true,
+      include: ["src/**"],
+      // Nicht sinnvoll testbarer bzw. querschnittlicher Code: generierte/rein
+      // deklarative Dateien, der Vite-Einstieg, die Testinfrastruktur und die
+      // eingekauften ShadCN-Primitive.
+      exclude: [
+        "src/**/*.test.*",
+        "src/components/ui/**",
+        "src/vite-env.d.ts",
+        "src/main.tsx",
+        "src/setupTests.ts",
+      ],
+      reporter: ["text", "html"],
+      // Mindest-Zeilencoverage; unterschreitet der Testlauf sie, schlägt er fehl.
+      thresholds: {
+        lines: 60,
+      },
+    },
   },
   server: {
     host: "0.0.0.0",
