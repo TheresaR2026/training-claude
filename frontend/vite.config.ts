@@ -26,9 +26,11 @@ export default defineConfig({
         "src/setupTests.ts",
       ],
       reporter: ["text", "html"],
-      // Mindest-Zeilencoverage; unterschreitet der Testlauf sie, schlägt er fehl.
+      // Mindestcoverage; unterschreitet der Testlauf einen Wert, schlägt er fehl.
       thresholds: {
         lines: 60,
+        branches: 60,
+        functions: 60,
       },
     },
   },
