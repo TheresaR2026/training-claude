@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react"
 import { Users } from "lucide-react"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -59,12 +60,14 @@ export function RaeumeFindenPage() {
   const raeume = getRaeumeByStandort(standortId)
 
   // Kapazitätsbereich für den Filter aus den Räumen des Standorts ableiten
-  // (kleinster bis größter Raum). Bei standortlosem Zustand: 0.
+  // (kleinster bis größter Raum). Bei standortlosem Zustand: 0. Abhängigkeit ist
+  // standortId, da getRaeumeByStandort bei jedem Render eine neue Liste liefert.
   const [minKap, maxKap] = useMemo(() => {
     if (raeume.length === 0) return [0, 0]
     const kapazitaeten = raeume.map((r) => r.kapazitaet)
     return [Math.min(...kapazitaeten), Math.max(...kapazitaeten)]
-  }, [raeume])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [standortId])
 
   // Gewählte Mindestkapazität (CLVN-004). Startet beim kleinsten Raum, sodass
   // zunächst alle Räume sichtbar sind.
@@ -180,13 +183,17 @@ export function RaeumeFindenPage() {
         </div>
         {maxKap > minKap && (
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="kapazitaet">
-              Mind. Kapazität: {minKapazitaet} Personen
-            </Label>
+            <div className="flex items-center gap-2">
+              <Label
+                className={kapazitaetsfilterAktiv ? "font-medium text-primary" : undefined}
+              >
+                Mind. Kapazität: {minKapazitaet} Personen
+              </Label>
+              {kapazitaetsfilterAktiv && <Badge>Filter aktiv</Badge>}
+            </div>
             <div className="flex items-center gap-3">
               <Users className="size-4 shrink-0 text-muted-foreground" />
               <Slider
-                id="kapazitaet"
                 aria-label="Mindestkapazität"
                 min={minKap}
                 max={maxKap}
