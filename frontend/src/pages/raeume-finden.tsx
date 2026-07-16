@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react"
 import { Users } from "lucide-react"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -17,12 +18,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { Slider } from "@/components/ui/slider"
 import { AusstattungListe, RaumMonogramm } from "@/components/raum-bausteine"
 import { VerfuegbarkeitsBadge } from "@/features/raeume/components/verfuegbarkeits-badge"
 import { RaumBuchungDialog } from "@/components/raum-buchung-dialog"
 import { useLayout } from "@/components/app-layout"
 import { formatDauer } from "@/lib/format"
 import { istVerfuegbar } from "@/features/raeume/verfuegbarkeit"
+import { raeumeMitMindestkapazitaet } from "@/features/raeume/kapazitaet"
 import { zeitraumSchema } from "@/features/raeume/schema"
 import {
   buchungAlsBelegung,
@@ -55,6 +58,31 @@ export function RaeumeFindenPage() {
   )
 
   const raeume = getRaeumeByStandort(standortId)
+
+  // Kapazitätsbereich für den Filter aus den Räumen des Standorts ableiten
+  // (kleinster bis größter Raum). Bei standortlosem Zustand: 0. Abhängigkeit ist
+  // standortId, da getRaeumeByStandort bei jedem Render eine neue Liste liefert.
+  const [minKap, maxKap] = useMemo(() => {
+    if (raeume.length === 0) return [0, 0]
+    const kapazitaeten = raeume.map((r) => r.kapazitaet)
+    return [Math.min(...kapazitaeten), Math.max(...kapazitaeten)]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [standortId])
+
+  // Gewählte Mindestkapazität (CLVN-004). Startet beim kleinsten Raum, sodass
+  // zunächst alle Räume sichtbar sind.
+  const [minKapazitaet, setMinKapazitaet] = useState(minKap)
+  // Standort-Wechsel ändert den Bereich – Auswahl beim Rendern auf das neue
+  // Minimum zurücksetzen (statt via Effekt, siehe React "You Might Not Need an Effect").
+  const [vorigerStandort, setVorigerStandort] = useState(standortId)
+  if (standortId !== vorigerStandort) {
+    setVorigerStandort(standortId)
+    setMinKapazitaet(minKap)
+  }
+
+  const sichtbareRaeume = raeumeMitMindestkapazitaet(raeume, minKapazitaet)
+  const kapazitaetsfilterAktiv = minKapazitaet > minKap
+
   // Eingabe-Validierung über das Feature-Schema (Ubiquitous Language).
   const zeitraum = zeitraumSchema.safeParse({ datum, von, bis })
   const zeitraumGueltig = zeitraum.success
@@ -153,16 +181,55 @@ export function RaeumeFindenPage() {
             </SelectContent>
           </Select>
         </div>
+        {maxKap > minKap && (
+          <div className="flex flex-col gap-1.5">
+            <div className="flex items-center gap-2">
+              <Label
+                className={kapazitaetsfilterAktiv ? "font-medium text-primary" : undefined}
+              >
+                Mind. Kapazität: {minKapazitaet} Personen
+              </Label>
+              {kapazitaetsfilterAktiv && <Badge>Filter aktiv</Badge>}
+            </div>
+            <div className="flex items-center gap-3">
+              <Users className="size-4 shrink-0 text-muted-foreground" />
+              <Slider
+                aria-label="Mindestkapazität"
+                min={minKap}
+                max={maxKap}
+                step={1}
+                value={[minKapazitaet]}
+                onValueChange={(wert) =>
+                  setMinKapazitaet(Array.isArray(wert) ? wert[0] : wert)
+                }
+                className="w-[160px]"
+              />
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={!kapazitaetsfilterAktiv}
+                onClick={() => setMinKapazitaet(minKap)}
+              >
+                Zurücksetzen
+              </Button>
+            </div>
+          </div>
+        )}
         {!zeitraum.success && (
-          <p className="text-sm text-destructive">
+          <p className="w-full text-sm text-destructive">
             {zeitraum.error.issues[0]?.message}
           </p>
         )}
       </div>
 
       {/* Raumliste */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {raeume.map((raum) => {
+      {sichtbareRaeume.length === 0 ? (
+        <p className="rounded-xl border border-dashed p-8 text-center text-muted-foreground">
+          Keine Räume mit mindestens {minKapazitaet} Personen an diesem Standort.
+        </p>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {sichtbareRaeume.map((raum) => {
           const verfuegbar =
             zeitraumGueltig &&
             istVerfuegbar(raum.id, datum, von, bis, zusatzBelegungen)
@@ -199,9 +266,10 @@ export function RaeumeFindenPage() {
                 </Button>
               </CardFooter>
             </Card>
-          )
-        })}
-      </div>
+            )
+          })}
+        </div>
+      )}
 
       <RaumBuchungDialog
         raum={gewaehlterRaum}

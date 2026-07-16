@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest"
-import { render, screen, within } from "@testing-library/react"
+import { fireEvent, render, screen, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { MemoryRouter, Outlet, Route, Routes } from "react-router-dom"
 import { RaeumeFindenPage } from "@/pages/raeume-finden"
 import type { LayoutContext } from "@/components/app-layout"
 import type { Buchung } from "@/lib/mock-data"
 
-// Rendert die Seite innerhalb eines Routers, der den Layout-Context per
+// Baut den Seiten-Baum innerhalb eines Routers, der den Layout-Context per
 // Outlet bereitstellt (wie AppLayout im echten Betrieb).
-function renderRaeumeFinden(ctx: Partial<LayoutContext> = {}) {
+function raeumeFindenTree(ctx: Partial<LayoutContext> = {}) {
   const context: LayoutContext = {
     standortId: "koeln",
     setStandortId: () => {},
@@ -17,15 +18,19 @@ function renderRaeumeFinden(ctx: Partial<LayoutContext> = {}) {
     setZeit: () => {},
     ...ctx,
   }
-  return render(
+  return (
     <MemoryRouter initialEntries={["/"]}>
       <Routes>
         <Route element={<Outlet context={context} />}>
           <Route index element={<RaeumeFindenPage />} />
         </Route>
       </Routes>
-    </MemoryRouter>,
+    </MemoryRouter>
   )
+}
+
+function renderRaeumeFinden(ctx: Partial<LayoutContext> = {}) {
+  return render(raeumeFindenTree(ctx))
 }
 
 // Liefert die Karte (Card) zu einem Raumnamen.
@@ -70,5 +75,80 @@ describe("RaeumeFindenPage – Verfügbarkeit (CLVN-010)", () => {
     ]
     renderRaeumeFinden({ buchungen })
     expect(within(raumKarte("Veedel")).getByText("Belegt")).toBeInTheDocument()
+  })
+})
+
+describe("RaeumeFindenPage – Kapazitätsfilter (CLVN-004)", () => {
+  // Standort Köln: Veedel (4), Dom (6), Rheinblick (12), Kranhaus (20).
+  // Der Slider läuft von der kleinsten (4) bis zur größten (20) Kapazität.
+
+  it("zeigt standardmäßig alle Räume des Standorts", () => {
+    renderRaeumeFinden()
+    for (const name of ["Veedel", "Dom", "Rheinblick", "Kranhaus"]) {
+      expect(screen.getByText(name)).toBeInTheDocument()
+    }
+  })
+
+  // Der base-ui-Slider rendert ein verstecktes <input type="range">; in jsdom
+  // bleibt der Thumb ohne Layout unsichtbar, daher hidden: true.
+  function kapazitaetsSlider(): HTMLInputElement {
+    return screen.getByRole("slider", { hidden: true }) as HTMLInputElement
+  }
+
+  it("blendet zu kleine Räume aus, wenn die Mindestkapazität erhöht wird", () => {
+    renderRaeumeFinden()
+
+    fireEvent.change(kapazitaetsSlider(), { target: { value: "20" } })
+
+    expect(screen.getByText("Kranhaus")).toBeInTheDocument()
+    expect(screen.queryByText("Veedel")).not.toBeInTheDocument()
+    expect(screen.queryByText("Dom")).not.toBeInTheDocument()
+    expect(screen.queryByText("Rheinblick")).not.toBeInTheDocument()
+  })
+
+  it("macht die aktive Mindestkapazität sichtbar", () => {
+    renderRaeumeFinden()
+
+    fireEvent.change(kapazitaetsSlider(), { target: { value: "12" } })
+
+    expect(screen.getByText(/Mind\. Kapazität: 12/)).toBeInTheDocument()
+  })
+
+  it("stellt über \"Zurücksetzen\" wieder alle Räume her", async () => {
+    const user = userEvent.setup()
+    renderRaeumeFinden()
+
+    fireEvent.change(kapazitaetsSlider(), { target: { value: "20" } })
+    expect(screen.queryByText("Veedel")).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole("button", { name: "Zurücksetzen" }))
+
+    for (const name of ["Veedel", "Dom", "Rheinblick", "Kranhaus"]) {
+      expect(screen.getByText(name)).toBeInTheDocument()
+    }
+  })
+
+  it("stellt dem Slider einen zugänglichen Namen bereit", () => {
+    renderRaeumeFinden()
+    // Der Name muss auf dem fokussierbaren <input type="range"> liegen, nicht
+    // auf dem umschließenden group-Wrapper. (In jsdom bleibt der Thumb ohne
+    // Layout unsichtbar, daher wird das Attribut direkt geprüft statt über den
+    // berechneten Accessible Name.)
+    expect(kapazitaetsSlider()).toHaveAttribute("aria-label", "Mindestkapazität")
+  })
+
+  it("setzt den Kapazitätsfilter beim Standortwechsel zurück", () => {
+    // In Köln (kleinster Raum 4) auf die größte Kapazität (20) filtern …
+    const { rerender } = render(raeumeFindenTree({ standortId: "koeln" }))
+    fireEvent.change(kapazitaetsSlider(), { target: { value: "20" } })
+    expect(screen.queryByText("Veedel")).not.toBeInTheDocument()
+
+    // … dann Standort wechseln (Berlin, kleinster Raum 8). Der Filter darf
+    // nicht auf 20 stehen bleiben, sonst würden Berliner Räume fälschlich
+    // ausgeblendet.
+    rerender(raeumeFindenTree({ standortId: "berlin" }))
+
+    expect(kapazitaetsSlider().value).toBe("8")
+    expect(screen.getByText("Spree")).toBeInTheDocument() // Kapazität 8, wieder sichtbar
   })
 })
