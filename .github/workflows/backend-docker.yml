@@ -4,15 +4,18 @@ name: Backend Docker
 # baut das Backend als Docker-Image und pusht es in die GitHub Container Registry
 # (GHCR) des Repositorys.
 #
-# Trigger nur auf main und Release-Tags (nicht auf Feature-Branches/PRs): Das
-# Testen der Branches/PRs uebernimmt ci.yml, hier laeuft die Test-/Build-/Push-
-# Kette bewusst nur fuer veroeffentlichte Staende. Der paths-Filter verhindert
+# Trigger nur auf main (nicht auf Feature-Branches/PRs): Das Testen der
+# Branches/PRs uebernimmt ci.yml, hier laeuft die Test-/Build-/Push-Kette
+# bewusst nur fuer den veroeffentlichten main-Stand. Der paths-Filter verhindert
 # Laeufe bei reinen Frontend-/Docs-Aenderungen.
+#
+# Bewusst KEIN Tag-Trigger: Ein paths-Filter wird bei Tag-Pushes mit ausgewertet
+# und wuerde Release-Tags (deren Commit oft kein backend/** aendert) still
+# ueberspringen. main-Push + paths ist die zuverlaessige Kombination.
 
 on:
   push:
     branches: [main]
-    tags: ["v*.*.*"]
     paths:
       - "backend/**"
       - ".github/workflows/backend-docker.yml"
@@ -89,8 +92,6 @@ jobs:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           tags: |
             type=ref,event=branch
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
             type=sha
             type=raw,value=latest,enable={{is_default_branch}}
 
