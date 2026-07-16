@@ -14,10 +14,8 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
+import { createBooking, type NeueBuchung } from "@/features/buchungen/api"
 import { meineBuchungen, type Buchung } from "@/lib/mock-data"
-
-/** Eingaben für eine neue Raumbuchung. */
-export type NeueBuchung = Omit<Buchung, "id">
 
 /** Kontext, den die App-Shell an alle Seiten weitergibt. */
 export interface LayoutContext {
@@ -25,8 +23,8 @@ export interface LayoutContext {
   setStandortId: (id: string) => void
   /** Alle Buchungen des Mitarbeiters (inkl. in dieser Sitzung angelegter). */
   buchungen: Buchung[]
-  /** Legt eine neue Buchung an und gibt sie zurück. */
-  bucheRaum: (neu: NeueBuchung) => Buchung
+  /** Legt eine Buchung am Booking Service an und gibt die gespeicherte zurück. */
+  bucheRaum: (neu: NeueBuchung) => Promise<Buchung>
   /** Aktuell gewählte Startzeit – steuert u.a. den Tageszeit-Hintergrund. */
   zeit: string
   setZeit: (zeit: string) => void
@@ -48,10 +46,10 @@ export function AppLayout() {
   const [buchungen, setBuchungen] = useState<Buchung[]>(meineBuchungen)
   const [zeit, setZeit] = useState("09:00")
 
-  const bucheRaum = (neu: NeueBuchung): Buchung => {
-    const buchung: Buchung = { ...neu, id: `b-${Date.now()}` }
-    setBuchungen((vorher) => [...vorher, buchung])
-    return buchung
+  const bucheRaum = async (neu: NeueBuchung): Promise<Buchung> => {
+    const gespeichert = await createBooking(neu)
+    setBuchungen((vorher) => [...vorher, gespeichert])
+    return gespeichert
   }
 
   // Easter Egg: 7× schnell auf das Logo klicken lässt Tiger regnen.
