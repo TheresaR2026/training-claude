@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { NavLink, Outlet, useOutletContext } from "react-router-dom"
 import { CalendarCheck, MapPin, Menu } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -55,20 +55,23 @@ export function AppLayout() {
     loading: buchungenLoading,
     error: buchungenError,
   } = useBuchungen()
-  const [buchungen, setBuchungen] = useState<Buchung[]>([])
+  // Nur die in dieser Sitzung lokal angelegten Buchungen liegen im State; die
+  // vollständige Liste wird daraus + den vom Booking Service geladenen Buchungen
+  // abgeleitet (kein setState im Effect -> keine Kaskaden-Renders).
+  const [lokaleBuchungen, setLokaleBuchungen] = useState<Buchung[]>([])
   const [zeit, setZeit] = useState("09:00")
 
-  // Vom Backend geladene Buchungen übernehmen und mit lokal angelegten
-  // zusammenführen. Das Mischen (statt Überschreiben) schützt vor einem Race:
-  // Löst die initiale Ladung erst nach einem `bucheRaum`-Aufruf auf, würde ein
-  // reines Überschreiben die gerade angelegte Buchung verwerfen.
-  useEffect(() => {
-    setBuchungen((vorher) => mischeBuchungen(geladeneBuchungen, vorher))
-  }, [geladeneBuchungen])
+  // Geladene und lokal angelegte Buchungen zusammenführen. Das Mischen (statt
+  // Überschreiben) schützt vor einem Race: Löst die initiale Ladung erst nach
+  // einem `bucheRaum`-Aufruf auf, bleibt die gerade angelegte Buchung erhalten.
+  const buchungen = useMemo(
+    () => mischeBuchungen(geladeneBuchungen, lokaleBuchungen),
+    [geladeneBuchungen, lokaleBuchungen],
+  )
 
   const bucheRaum = async (neu: NeueBuchung): Promise<Buchung> => {
     const gespeichert = await createBooking(neu)
-    setBuchungen((vorher) => [...vorher, gespeichert])
+    setLokaleBuchungen((vorher) => [...vorher, gespeichert])
     return gespeichert
   }
 
