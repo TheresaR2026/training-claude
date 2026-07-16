@@ -1,20 +1,20 @@
 import { CalendarX2 } from "lucide-react"
 import { teileBuchungen } from "@/features/buchungen/buchungen"
 import { BuchungKarte } from "@/features/buchungen/components/buchung-karte"
+import { heuteIso } from "@/lib/format"
 import { type Buchung } from "@/lib/mock-data"
-
-// Heutiges Datum des Prototyps (kein Backend) – trennt anstehende von
-// vergangenen Buchungen. Als Prop überschreibbar (Tests).
-const HEUTE = "2026-07-14"
 
 /**
  * Übersicht aller Raumbuchungen des Mitarbeiters (CLVN-023): chronologisch
  * sortiert, in "Anstehend" und "Vergangen" geteilt, mit Hinweis bei leerer
  * Liste. Reine Präsentation – die Buchungen kommen als Prop herein.
+ *
+ * `heute` bestimmt die Trennung anstehend/vergangen und ist als Prop
+ * überschreibbar (Tests); ohne Angabe zählt das echte heutige Datum.
  */
 export function BuchungsUebersicht({
   buchungen,
-  heute = HEUTE,
+  heute = heuteIso(),
 }: {
   buchungen: Buchung[]
   heute?: string

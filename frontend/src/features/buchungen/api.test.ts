@@ -5,10 +5,11 @@ vi.mock("@/api/client", () => ({
 }))
 
 import { apiClient } from "@/api/client"
-import { createBooking, type NeueBuchung } from "./api"
+import { createBooking, getBookings, type NeueBuchung } from "./api"
 
 afterEach(() => {
   vi.mocked(apiClient.post).mockReset()
+  vi.mocked(apiClient.get).mockReset()
 })
 
 const neueBuchung: NeueBuchung = {
@@ -27,5 +28,17 @@ describe("createBooking", () => {
 
     expect(apiClient.post).toHaveBeenCalledWith("/bookings", neueBuchung)
     expect(buchung.id).toBe("b1")
+  })
+})
+
+describe("getBookings", () => {
+  it("lädt die Buchungen über GET /bookings am Client", async () => {
+    const buchungen = [{ id: "b1", ...neueBuchung }]
+    vi.mocked(apiClient.get).mockResolvedValue(buchungen)
+
+    const ergebnis = await getBookings()
+
+    expect(apiClient.get).toHaveBeenCalledWith("/bookings")
+    expect(ergebnis).toEqual(buchungen)
   })
 })

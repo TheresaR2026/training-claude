@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { teileBuchungen } from "./buchungen"
+import { mischeBuchungen, teileBuchungen } from "./buchungen"
 import type { Buchung } from "@/lib/mock-data"
 
 // Prototyp-Stichtag für die Tests.
@@ -69,5 +69,34 @@ describe("teileBuchungen – Buchungsübersicht (CLVN-023)", () => {
     teileBuchungen(eingabe, HEUTE)
 
     expect(eingabe.map((b) => b.id)).toEqual(["b", "a"])
+  })
+})
+
+describe("mischeBuchungen – geladen + lokal angelegt (CLVN-023)", () => {
+  it("behält eine lokal angelegte Buchung, die in der geladenen Liste fehlt", () => {
+    // Race: initiales GET löst nach bucheRaum auf und liefert die neue Buchung
+    // noch nicht – sie darf nicht verloren gehen.
+    const geladen = [buchung("server", "2026-07-14", "09:00")]
+    const lokal = [
+      buchung("server", "2026-07-14", "09:00"),
+      buchung("neu", "2026-07-20", "13:00"),
+    ]
+
+    const ergebnis = mischeBuchungen(geladen, lokal)
+
+    expect(ergebnis.map((b) => b.id)).toEqual(["server", "neu"])
+  })
+
+  it("dedupliziert Buchungen, die in beiden Listen vorkommen", () => {
+    const geladen = [buchung("a", "2026-07-14", "09:00")]
+    const lokal = [buchung("a", "2026-07-14", "09:00")]
+
+    expect(mischeBuchungen(geladen, lokal).map((b) => b.id)).toEqual(["a"])
+  })
+
+  it("liefert die geladene Liste, wenn nichts lokal angelegt wurde", () => {
+    const geladen = [buchung("a", "2026-07-14", "09:00")]
+
+    expect(mischeBuchungen(geladen, []).map((b) => b.id)).toEqual(["a"])
   })
 })

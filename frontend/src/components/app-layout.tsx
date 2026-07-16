@@ -15,7 +15,9 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 import { createBooking, type NeueBuchung } from "@/features/buchungen/api"
-import { meineBuchungen, type Buchung } from "@/lib/mock-data"
+import { useBuchungen } from "@/features/buchungen/hooks/use-buchungen"
+import { mischeBuchungen } from "@/features/buchungen/buchungen"
+import { type Buchung } from "@/lib/mock-data"
 
 /** Kontext, den die App-Shell an alle Seiten weitergibt. */
 export interface LayoutContext {
@@ -23,6 +25,10 @@ export interface LayoutContext {
   setStandortId: (id: string) => void
   /** Alle Buchungen des Mitarbeiters (inkl. in dieser Sitzung angelegter). */
   buchungen: Buchung[]
+  /** Ob die Buchungen noch vom Booking Service geladen werden. */
+  buchungenLoading: boolean
+  /** Fehler beim Laden der Buchungen, sonst null. */
+  buchungenError: Error | null
   /** Legt eine Buchung am Booking Service an und gibt die gespeicherte zurück. */
   bucheRaum: (neu: NeueBuchung) => Promise<Buchung>
   /** Aktuell gewählte Startzeit – steuert u.a. den Tageszeit-Hintergrund. */
@@ -43,8 +49,23 @@ const navLinks = [
 export function AppLayout() {
   const [standortId, setStandortId] = useState("koeln")
   const [mobileOpen, setMobileOpen] = useState(false)
-  const [buchungen, setBuchungen] = useState<Buchung[]>(meineBuchungen)
+  // Buchungen sind app-weiter Zustand (Übersicht, Detailansicht, Verfügbarkeit,
+  // Buchungsdialog) und werden einmal zentral vom Booking Service geladen.
+  const {
+    data: geladeneBuchungen,
+    loading: buchungenLoading,
+    error: buchungenError,
+  } = useBuchungen()
+  const [buchungen, setBuchungen] = useState<Buchung[]>([])
   const [zeit, setZeit] = useState("09:00")
+
+  // Vom Backend geladene Buchungen übernehmen und mit lokal angelegten
+  // zusammenführen. Das Mischen (statt Überschreiben) schützt vor einem Race:
+  // Löst die initiale Ladung erst nach einem `bucheRaum`-Aufruf auf, würde ein
+  // reines Überschreiben die gerade angelegte Buchung verwerfen.
+  useEffect(() => {
+    setBuchungen((vorher) => mischeBuchungen(geladeneBuchungen, vorher))
+  }, [geladeneBuchungen])
 
   const bucheRaum = async (neu: NeueBuchung): Promise<Buchung> => {
     const gespeichert = await createBooking(neu)
@@ -192,6 +213,8 @@ export function AppLayout() {
               standortId,
               setStandortId,
               buchungen,
+              buchungenLoading,
+              buchungenError,
               bucheRaum,
               zeit,
               setZeit,

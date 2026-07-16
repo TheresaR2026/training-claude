@@ -2,8 +2,6 @@
 
 ## Current Sprint
 
-- [CLVN-023 Buchungsübersicht anzeigen](CLVN-023-STORY-buchungsuebersicht-anzeigen.md)
-
 ## Backlog
 
 - [CLVN-004 Räume nach Kapazität filtern](CLVN-004-STORY-raeume-nach-kapazitaet-filtern.md)
@@ -21,6 +19,7 @@
 
 ## Done
 
+- [CLVN-023 Buchungsübersicht anzeigen](CLVN-023-STORY-buchungsuebersicht-anzeigen.md)
 - [CLVN-020 Buchungsbestätigung erhalten](CLVN-020-STORY-buchungsbestaetigung-erhalten.md)
 - [CLVN-019 Raumbuchung absenden](CLVN-019-STORY-raumbuchung-absenden.md)
 - [CLVN-002 Bürostandort auswählen](CLVN-002-STORY-buerostandort-auswaehlen.md)
