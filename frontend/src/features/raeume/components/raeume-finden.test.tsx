@@ -12,7 +12,7 @@ function renderRaeumeFinden(ctx: Partial<LayoutContext> = {}) {
     standortId: "koeln",
     setStandortId: () => {},
     buchungen: [],
-    bucheRaum: () => ({}) as Buchung,
+    bucheRaum: async () => ({}) as Buchung,
     zeit: "09:00",
     setZeit: () => {},
     ...ctx,
