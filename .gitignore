@@ -66,3 +66,4 @@ storybook-static/
 /playwright/.cache/
 /cypress/screenshots/
 /cypress/videos/
+.playwright-mcp/

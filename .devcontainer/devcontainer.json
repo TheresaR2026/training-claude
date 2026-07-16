@@ -15,7 +15,9 @@
 				"esbenp.prettier-vscode",
 				"DavidAnson.vscode-markdownlint",
 				"bierner.markdown-mermaid",
-				"pomdtr.markdown-kroki"
+				"pomdtr.markdown-kroki",
+				"vscjava.vscode-java-pack",
+				"vmware.vscode-boot-dev-pack"
 			]
 		}
 	},

@@ -2,7 +2,6 @@
 
 ## Current Sprint
 
-- [CLVN-010 Verfügbarkeit prüfen](CLVN-010-STORY-verfuegbarkeit-pruefen.md)
 - [CLVN-019 Raumbuchung absenden](CLVN-019-STORY-raumbuchung-absenden.md)
 - [CLVN-020 Buchungsbestätigung erhalten](CLVN-020-STORY-buchungsbestaetigung-erhalten.md)
 - [CLVN-023 Buchungsübersicht anzeigen](CLVN-023-STORY-buchungsuebersicht-anzeigen.md)
@@ -25,6 +24,7 @@
 ## Done
 
 - [CLVN-002 Bürostandort auswählen](CLVN-002-STORY-buerostandort-auswaehlen.md)
+- [CLVN-010 Verfügbarkeit prüfen](CLVN-010-STORY-verfuegbarkeit-pruefen.md)
 - [CLVN-003 Verfügbare Räume anzeigen](CLVN-003-STORY-verfuegbare-raeume-anzeigen.md)
 - [CLVN-006 Raumdetails einsehen](CLVN-006-STORY-raumdetails-einsehen.md)
 - [CLVN-008 Datum auswählen](CLVN-008-STORY-datum-auswaehlen.md)

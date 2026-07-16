@@ -19,5 +19,12 @@ export default defineConfig([
       ecmaVersion: 2020,
       globals: globals.browser,
     },
+    rules: {
+      // Reine Fast-Refresh-DX-Regel (wie im Vite-React-Template) nur als Hinweis:
+      // Sie feuert auch bei legitimen Mustern (ShadCN-Varianten wie
+      // `buttonVariants`, colokierte Hooks/Utilities) und soll den Build nicht
+      // blockieren.
+      "react-refresh/only-export-components": "warn",
+    },
   },
 ])
