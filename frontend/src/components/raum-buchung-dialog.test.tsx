@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { MemoryRouter } from "react-router-dom"
 import { RaumBuchungDialog } from "./raum-buchung-dialog"
+import { ApiError } from "@/api/client"
 import { getRaum, type Buchung } from "@/lib/mock-data"
 
 // bucheRaum wird als Layout-Kontext gemockt: kein echter Booking-Service-Aufruf,
@@ -23,22 +24,26 @@ function gespeicherteBuchung(meetingtitel: string, notiz?: string): Buchung {
   return { id: "neu-1", raumId: RAUM.id, datum: DATUM, von: VON, bis: BIS, meetingtitel, notiz }
 }
 
+function renderDialog() {
+  render(
+    <MemoryRouter>
+      <RaumBuchungDialog
+        raum={RAUM}
+        datum={DATUM}
+        von={VON}
+        bis={BIS}
+        open
+        onOpenChange={() => {}}
+      />
+    </MemoryRouter>,
+  )
+}
+
 describe("RaumBuchungDialog – Verdrahtung der Bestätigung (CLVN-019/020)", () => {
   it("zeigt nach erfolgreichem Absenden die Buchungsbestätigung mit den abgesendeten Daten", async () => {
     bucheRaum.mockResolvedValueOnce(gespeicherteBuchung("Team-Sync"))
 
-    render(
-      <MemoryRouter>
-        <RaumBuchungDialog
-          raum={RAUM}
-          datum={DATUM}
-          von={VON}
-          bis={BIS}
-          open
-          onOpenChange={() => {}}
-        />
-      </MemoryRouter>,
-    )
+    renderDialog()
 
     await userEvent.type(screen.getByLabelText(/Meetingtitel/), "Team-Sync")
     await userEvent.click(screen.getByRole("button", { name: "Buchung absenden" }))
@@ -55,5 +60,23 @@ describe("RaumBuchungDialog – Verdrahtung der Bestätigung (CLVN-019/020)", ()
     expect(bucheRaum).toHaveBeenCalledWith(
       expect.objectContaining({ raumId: RAUM.id, meetingtitel: "Team-Sync" }),
     )
+  })
+
+  it("zeigt bei einem Fehler eine Meldung und keine Bestätigung", async () => {
+    bucheRaum.mockRejectedValueOnce(
+      new ApiError(409, "Der Raum ist inzwischen belegt."),
+    )
+
+    renderDialog()
+
+    await userEvent.type(screen.getByLabelText(/Meetingtitel/), "Team-Sync")
+    await userEvent.click(screen.getByRole("button", { name: "Buchung absenden" }))
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Der Raum ist inzwischen belegt.",
+    )
+    expect(
+      screen.queryByRole("heading", { name: "Buchung bestätigt" }),
+    ).toBeNull()
   })
 })
