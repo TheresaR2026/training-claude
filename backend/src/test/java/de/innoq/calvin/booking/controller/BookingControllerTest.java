@@ -14,6 +14,8 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
+import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -88,6 +90,32 @@ class BookingControllerTest {
 		this.mockMvc.perform(post("/api/bookings").contentType(MediaType.APPLICATION_JSON).content(json(ungueltig)))
 			.andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.message").exists());
+	}
+
+	@Test
+	void listetAlleBuchungenAuf() throws Exception {
+		BuchungAnlegenRequest erste = new BuchungAnlegenRequest("koeln-veedel", "2026-07-20", "09:00", "10:00", "Erst",
+				"Notiz A");
+		this.mockMvc.perform(post("/api/bookings").contentType(MediaType.APPLICATION_JSON).content(json(erste)))
+			.andExpect(status().isCreated());
+		BuchungAnlegenRequest zweite = new BuchungAnlegenRequest("koeln-dom", "2026-07-21", "13:00", "14:00", "Zweit",
+				null);
+		this.mockMvc.perform(post("/api/bookings").contentType(MediaType.APPLICATION_JSON).content(json(zweite)))
+			.andExpect(status().isCreated());
+
+		this.mockMvc.perform(get("/api/bookings"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$", hasSize(2)))
+			.andExpect(jsonPath("$[0].id").exists())
+			.andExpect(jsonPath("$[0].raumId").value("koeln-veedel"))
+			.andExpect(jsonPath("$[0].meetingtitel").value("Erst"))
+			.andExpect(jsonPath("$[0].notiz").value("Notiz A"))
+			.andExpect(jsonPath("$[1].raumId").value("koeln-dom"));
+	}
+
+	@Test
+	void listetLeereListeWennKeineBuchungen() throws Exception {
+		this.mockMvc.perform(get("/api/bookings")).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(0)));
 	}
 
 	@Test

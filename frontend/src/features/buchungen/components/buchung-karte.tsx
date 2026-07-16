@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom"
-import { MapPin } from "lucide-react"
+import { MapPin, StickyNote } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
-import { formatDatumLang, formatZeitraum } from "@/lib/format"
-import { getRaum, getStandort, type Buchung } from "@/lib/mock-data"
+import { formatDatumLang, formatDauer, formatZeitraum } from "@/lib/format"
+import { getRaum, getStandort, toMinutes, type Buchung } from "@/lib/mock-data"
 
 /**
  * Eine Buchung als anklickbare Karte in der Buchungsübersicht (CLVN-023).
@@ -18,6 +18,7 @@ export function BuchungKarte({
 }) {
   const raum = getRaum(buchung.raumId)
   const standort = raum ? getStandort(raum.standortId) : undefined
+  const dauer = formatDauer(toMinutes(buchung.bis) - toMinutes(buchung.von))
 
   return (
     <Link
@@ -36,11 +37,17 @@ export function BuchungKarte({
               <MapPin className="size-3.5" />
               {raum?.name} · {standort?.name}
             </p>
+            {buchung.notiz && (
+              <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
+                <StickyNote className="size-3.5 shrink-0" />
+                {buchung.notiz}
+              </p>
+            )}
           </div>
           <div className="text-sm sm:text-right">
             <p className="font-medium">{formatDatumLang(buchung.datum)}</p>
             <p className="text-muted-foreground">
-              {formatZeitraum(buchung.von, buchung.bis)}
+              {formatZeitraum(buchung.von, buchung.bis)} · {dauer}
             </p>
           </div>
         </CardContent>

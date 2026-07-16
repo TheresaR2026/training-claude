@@ -12,7 +12,7 @@ import { getRaum, getStandort } from "@/lib/mock-data"
  */
 export function BuchungDetailPage() {
   const { id } = useParams()
-  const { buchungen } = useLayout()
+  const { buchungen, buchungenLoading } = useLayout()
   const buchung = buchungen.find((b) => b.id === id)
 
   const raum = buchung ? getRaum(buchung.raumId) : undefined
@@ -28,7 +28,9 @@ export function BuchungDetailPage() {
         Zurück zur Übersicht
       </Link>
 
-      {buchung ? (
+      {buchungenLoading ? (
+        <p className="text-muted-foreground">Buchung wird geladen …</p>
+      ) : buchung ? (
         <>
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">
