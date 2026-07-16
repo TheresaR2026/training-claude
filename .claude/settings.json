@@ -14,6 +14,12 @@
                         "statusMessage": "Formatiere Java (Spring Java Format)…",
                         "timeout": 120,
                         "command": "f=$(jq -r '.tool_input.file_path // .tool_response.filePath // empty' 2>/dev/null); case \"$f\" in */backend/*.java) export JAVA_HOME=\"$HOME/.sdkman/candidates/java/current\"; ( cd /workspaces/agentic-se-26-29-deka/backend && ./mvnw -q spring-javaformat:apply ) >/dev/null 2>&1 || true ;; esac"
+                    },
+                    {
+                        "type": "command",
+                        "statusMessage": "Linte Frontend (ESLint)…",
+                        "timeout": 120,
+                        "command": "f=$(jq -r '.tool_input.file_path // .tool_response.filePath // empty' 2>/dev/null); case \"$f\" in */frontend/*.ts|*/frontend/*.tsx|*/frontend/*.js|*/frontend/*.jsx|*/frontend/*.mjs|*/frontend/*.cjs) out=$(cd /workspaces/agentic-se-26-29-deka/frontend && node_modules/.bin/eslint --fix \"$f\" 2>&1); if [ -n \"$out\" ]; then jq -n --arg ctx \"$out\" --arg file \"$f\" '{hookSpecificOutput:{hookEventName:\"PostToolUse\",additionalContext:(\"ESLint findings for \"+$file+\":\\n\"+$ctx)}}'; fi ;; esac"
                     }
                 ]
             }
