@@ -5,7 +5,10 @@ import de.innoq.calvin.booking.dto.BuchungResponse;
 import de.innoq.calvin.booking.service.BookingService;
 import jakarta.validation.Valid;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -23,6 +26,12 @@ public class BookingController {
 
 	public BookingController(BookingService service) {
 		this.service = service;
+	}
+
+	/** Listet alle Raumbuchungen des Mitarbeiters auf (CLVN-023). */
+	@GetMapping
+	public List<BuchungResponse> alle() {
+		return this.service.alleBuchungen();
 	}
 
 	/** Legt eine neue Raumbuchung an (CLVN-019). */

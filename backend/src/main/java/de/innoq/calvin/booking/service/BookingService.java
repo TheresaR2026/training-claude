@@ -5,7 +5,10 @@ import de.innoq.calvin.booking.dto.BuchungResponse;
 import de.innoq.calvin.booking.model.Booking;
 import de.innoq.calvin.booking.repository.BookingRepository;
 
+import java.util.List;
+
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,6 +36,17 @@ public class BookingService {
 
 	public BookingService(BookingRepository repository) {
 		this.repository = repository;
+	}
+
+	/**
+	 * Liefert alle gespeicherten Raumbuchungen chronologisch (Datum, dann Startzeit),
+	 * damit die Reihenfolge stabil und nicht von der DB-Query abhängig ist (CLVN-023).
+	 * Prototyp-Scope: es gibt kein Nutzerkonzept, daher gehören alle Buchungen dem
+	 * angemeldeten Mitarbeiter.
+	 */
+	@Transactional(readOnly = true)
+	public List<BuchungResponse> alleBuchungen() {
+		return this.repository.findAll(Sort.by("datum", "von")).stream().map(BookingService::toResponse).toList();
 	}
 
 	@Transactional
