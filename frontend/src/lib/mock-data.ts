@@ -279,6 +279,11 @@ export function getBelegungen(raumId: string, datum: string): Belegung[] {
   return belegungen.filter((b) => b.raumId === raumId && b.datum === datum)
 }
 
+/** Reduziert eine Buchung auf ihre Belegung (Zeitfenster eines Raums). */
+export function buchungAlsBelegung(b: Buchung): Belegung {
+  return { raumId: b.raumId, datum: b.datum, von: b.von, bis: b.bis }
+}
+
 /** Wandelt "09:30" in Minuten seit Mitternacht um. */
 export function toMinutes(zeit: string): number {
   const [h, m] = zeit.split(":").map(Number)

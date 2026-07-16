@@ -4,6 +4,14 @@
 // (siehe Prototyp-Scope); der Zeit-Helfer `toMinutes` ebenfalls.
 import { belegungen, toMinutes, type Belegung } from "@/lib/mock-data"
 
+/**
+ * Prüft, ob ein Zeitraum gültig ist: die Endzeit muss nach der Startzeit
+ * liegen (CLVN-010). Einzige Quelle dieser Regel – Schema und UI bauen darauf auf.
+ */
+export function endeNachStart(von: string, bis: string): boolean {
+  return toMinutes(bis) > toMinutes(von)
+}
+
 /** Prüft, ob sich zwei Zeiträume überschneiden. */
 export function zeitraeumeUeberlappen(
   aVon: string,
@@ -26,7 +34,7 @@ export function istVerfuegbar(
   bis: string,
   zusaetzlicheBelegungen: Belegung[] = [],
 ): boolean {
-  if (toMinutes(bis) <= toMinutes(von)) return false // ungültiger Zeitraum
+  if (!endeNachStart(von, bis)) return false // ungültiger Zeitraum
   const relevante = [...belegungen, ...zusaetzlicheBelegungen].filter(
     (b) => b.raumId === raumId && b.datum === datum,
   )

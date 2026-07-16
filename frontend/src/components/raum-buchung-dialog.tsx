@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { CalendarDays, CircleCheck, Clock, MapPin, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -20,6 +20,7 @@ import { useLayout } from "@/components/app-layout"
 import { formatDatumLang, formatZeitraum } from "@/lib/format"
 import { istVerfuegbar } from "@/features/raeume/verfuegbarkeit"
 import {
+  buchungAlsBelegung,
   getBelegungen,
   getStandort,
   toMinutes,
@@ -47,6 +48,12 @@ export function RaumBuchungDialog({
   const { buchungen, bucheRaum } = useLayout()
   const navigate = useNavigate()
 
+  // Zusätzliche Belegungen aus den in dieser Sitzung angelegten Buchungen.
+  const zusatzBelegungen = useMemo(
+    () => buchungen.map(buchungAlsBelegung),
+    [buchungen],
+  )
+
   const [meetingtitel, setMeetingtitel] = useState("")
   const [notiz, setNotiz] = useState("")
   const [bestaetigung, setBestaetigung] = useState<Buchung | null>(null)
@@ -65,14 +72,6 @@ export function RaumBuchungDialog({
   if (!raum) return null
 
   const standort = getStandort(raum.standortId)
-
-  // Zusätzliche Belegungen aus den in dieser Sitzung angelegten Buchungen.
-  const zusatzBelegungen = buchungen.map((b) => ({
-    raumId: b.raumId,
-    datum: b.datum,
-    von: b.von,
-    bis: b.bis,
-  }))
 
   const verfuegbar = istVerfuegbar(raum.id, datum, von, bis, zusatzBelegungen)
 

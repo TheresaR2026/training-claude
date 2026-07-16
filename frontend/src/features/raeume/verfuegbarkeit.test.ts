@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest"
-import { istVerfuegbar, zeitraeumeUeberlappen } from "@/features/raeume/verfuegbarkeit"
+import {
+  endeNachStart,
+  istVerfuegbar,
+  zeitraeumeUeberlappen,
+} from "@/features/raeume/verfuegbarkeit"
 import type { Belegung } from "@/lib/mock-data"
 
 // Testdaten stützen sich auf die echten Mock-Belegungen (mock-data.ts) am
@@ -8,6 +12,20 @@ import type { Belegung } from "@/lib/mock-data"
 //   koeln-rheinblick  11:00–12:00 und 14:00–15:30 belegt
 //   koeln-veedel      keine Belegung
 const DATUM = "2026-07-14"
+
+describe("endeNachStart", () => {
+  it("akzeptiert eine Endzeit nach der Startzeit", () => {
+    expect(endeNachStart("09:00", "10:00")).toBe(true)
+  })
+
+  it("lehnt eine gleiche Start- und Endzeit ab", () => {
+    expect(endeNachStart("10:00", "10:00")).toBe(false)
+  })
+
+  it("lehnt eine Endzeit vor der Startzeit ab", () => {
+    expect(endeNachStart("11:00", "10:00")).toBe(false)
+  })
+})
 
 describe("zeitraeumeUeberlappen", () => {
   it("erkennt echte Überschneidungen", () => {

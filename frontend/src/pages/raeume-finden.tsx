@@ -23,7 +23,9 @@ import { RaumBuchungDialog } from "@/components/raum-buchung-dialog"
 import { useLayout } from "@/components/app-layout"
 import { formatDauer } from "@/lib/format"
 import { istVerfuegbar } from "@/features/raeume/verfuegbarkeit"
+import { zeitraumSchema } from "@/features/raeume/schema"
 import {
+  buchungAlsBelegung,
   getRaeumeByStandort,
   getStandort,
   minutenZuZeit,
@@ -48,18 +50,14 @@ export function RaeumeFindenPage() {
   const [dialogOffen, setDialogOffen] = useState(false)
 
   const zusatzBelegungen = useMemo(
-    () =>
-      buchungen.map((b) => ({
-        raumId: b.raumId,
-        datum: b.datum,
-        von: b.von,
-        bis: b.bis,
-      })),
+    () => buchungen.map(buchungAlsBelegung),
     [buchungen],
   )
 
   const raeume = getRaeumeByStandort(standortId)
-  const zeitraumGueltig = toMinutes(bis) > toMinutes(von)
+  // Eingabe-Validierung über das Feature-Schema (Ubiquitous Language).
+  const zeitraum = zeitraumSchema.safeParse({ datum, von, bis })
+  const zeitraumGueltig = zeitraum.success
 
   // Dauer ergibt sich aus Von/Bis; die Auswahl hält alle drei Werte synchron.
   const dauer = toMinutes(bis) - toMinutes(von)
@@ -155,9 +153,9 @@ export function RaeumeFindenPage() {
             </SelectContent>
           </Select>
         </div>
-        {!zeitraumGueltig && (
+        {!zeitraum.success && (
           <p className="text-sm text-destructive">
-            Die Endzeit muss nach der Startzeit liegen.
+            {zeitraum.error.issues[0]?.message}
           </p>
         )}
       </div>
