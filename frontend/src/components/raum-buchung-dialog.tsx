@@ -17,6 +17,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { AusstattungListe, RaumMonogramm } from "@/components/raum-bausteine"
 import { VerfuegbarkeitsBadge } from "@/features/raeume/components/verfuegbarkeits-badge"
 import { useLayout } from "@/components/app-layout"
+import { ApiError } from "@/api/client"
 import { formatDatumLang, formatZeitraum } from "@/lib/format"
 import { istVerfuegbar } from "@/features/raeume/verfuegbarkeit"
 import {
@@ -57,15 +58,18 @@ export function RaumBuchungDialog({
   const [meetingtitel, setMeetingtitel] = useState("")
   const [notiz, setNotiz] = useState("")
   const [bestaetigung, setBestaetigung] = useState<Buchung | null>(null)
+  const [sendet, setSendet] = useState(false)
+  const [fehler, setFehler] = useState<string | null>(null)
 
   // Formular bei jedem Öffnen zurücksetzen (bewusste Synchronisation mit dem
   // von außen gesteuerten `open`-Zustand).
   useEffect(() => {
     if (open) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setMeetingtitel("")
       setNotiz("")
       setBestaetigung(null)
+      setSendet(false)
+      setFehler(null)
     }
   }, [open])
 
@@ -83,19 +87,33 @@ export function RaumBuchungDialog({
     ),
   ].sort((a, b) => toMinutes(a.von) - toMinutes(b.von))
 
-  const kannBuchen = verfuegbar && meetingtitel.trim().length > 0
+  const kannBuchen = verfuegbar && meetingtitel.trim().length > 0 && !sendet
 
-  function absenden() {
+  async function absenden() {
     if (!raum || !kannBuchen) return
-    const buchung = bucheRaum({
-      raumId: raum.id,
-      datum,
-      von,
-      bis,
-      meetingtitel: meetingtitel.trim(),
-      notiz: notiz.trim() || undefined,
-    })
-    setBestaetigung(buchung)
+    setSendet(true)
+    setFehler(null)
+    try {
+      const buchung = await bucheRaum({
+        raumId: raum.id,
+        datum,
+        von,
+        bis,
+        meetingtitel: meetingtitel.trim(),
+        notiz: notiz.trim() || undefined,
+      })
+      setBestaetigung(buchung)
+    } catch (err) {
+      // Fachliche Fehler (z. B. Raum zwischenzeitlich belegt -> 409) verständlich
+      // anzeigen; sonst eine generische Meldung.
+      setFehler(
+        err instanceof ApiError
+          ? err.message
+          : "Die Buchung konnte nicht gespeichert werden. Bitte versuche es erneut.",
+      )
+    } finally {
+      setSendet(false)
+    }
   }
 
   return (
@@ -238,17 +256,24 @@ export function RaumBuchungDialog({
                   anderen Zeitraum.
                 </p>
               )}
+
+              {fehler && (
+                <p className="text-sm text-destructive" role="alert">
+                  {fehler}
+                </p>
+              )}
             </div>
 
             <DialogFooter className="border-t p-4">
               <Button
                 variant="outline"
                 onClick={() => onOpenChange(false)}
+                disabled={sendet}
               >
                 Abbrechen
               </Button>
               <Button disabled={!kannBuchen} onClick={absenden}>
-                Buchung absenden
+                {sendet ? "Wird gesendet …" : "Buchung absenden"}
               </Button>
             </DialogFooter>
           </>
