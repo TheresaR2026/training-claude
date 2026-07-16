@@ -16,3 +16,11 @@ export type NeueBuchung = Omit<Buchung, "id">
 export function createBooking(neu: NeueBuchung): Promise<Buchung> {
   return apiClient.post<Buchung>("/bookings", neu)
 }
+
+/**
+ * Lädt alle Raumbuchungen des Mitarbeiters vom Booking Service
+ * (`GET /api/bookings`, CLVN-023).
+ */
+export function getBookings(): Promise<Buchung[]> {
+  return apiClient.get<Buchung[]>("/bookings")
+}

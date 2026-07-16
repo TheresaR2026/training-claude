@@ -21,7 +21,9 @@ function renderDetail(id: string, buchungen: Buchung[]) {
     standortId: "koeln",
     setStandortId: () => {},
     buchungen,
-    bucheRaum: () => ({}) as Buchung,
+    buchungenLoading: false,
+    buchungenError: null,
+    bucheRaum: async () => ({}) as Buchung,
     zeit: "09:00",
     setZeit: () => {},
   }

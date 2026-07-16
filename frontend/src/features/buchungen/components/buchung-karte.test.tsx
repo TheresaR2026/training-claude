@@ -29,7 +29,7 @@ describe("BuchungKarte (CLVN-023)", () => {
     expect(screen.getByText("Team-Sync")).toBeInTheDocument()
     expect(screen.getByText(/Rheinblick · Köln/)).toBeInTheDocument()
     expect(screen.getByText("Dienstag, 14.07.2026")).toBeInTheDocument()
-    expect(screen.getByText("09:00 – 10:00 Uhr")).toBeInTheDocument()
+    expect(screen.getByText(/09:00 – 10:00 Uhr/)).toBeInTheDocument()
   })
 
   it("verlinkt zur Detailansicht der Buchung (CLVN-024)", () => {
@@ -47,5 +47,24 @@ describe("BuchungKarte (CLVN-023)", () => {
     expect(container.querySelector('[data-slot="card"]')).toHaveClass(
       "opacity-60",
     )
+  })
+
+  it("zeigt die Dauer der Buchung", () => {
+    renderKarte()
+
+    // 09:00–10:00 = 60 Minuten.
+    expect(screen.getByText(/1 Std/)).toBeInTheDocument()
+  })
+
+  it("zeigt die Notiz, wenn vorhanden", () => {
+    renderKarte({ buchung: { ...buchung, notiz: "Beamer vorbereiten" } })
+
+    expect(screen.getByText("Beamer vorbereiten")).toBeInTheDocument()
+  })
+
+  it("zeigt keine Notiz, wenn keine vorhanden ist", () => {
+    const { container } = renderKarte()
+
+    expect(container.textContent).not.toContain("Beamer vorbereiten")
   })
 })

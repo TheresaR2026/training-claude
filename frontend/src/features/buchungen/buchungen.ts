@@ -18,6 +18,20 @@ function schluessel(b: Buchung): string {
 }
 
 /**
+ * Führt die vom Booking Service geladenen Buchungen mit den lokal (in dieser
+ * Sitzung) angelegten zusammen: geladene zuerst, danach nur die lokalen, deren
+ * `id` nicht bereits in der geladenen Liste steckt (CLVN-023).
+ *
+ * Verhindert, dass eine spät auflösende Erst-Ladung eine gerade angelegte
+ * Buchung überschreibt (Race zwischen `bucheRaum` und dem initialen `GET`).
+ */
+export function mischeBuchungen(geladen: Buchung[], lokal: Buchung[]): Buchung[] {
+  const geladeneIds = new Set(geladen.map((b) => b.id))
+  const nurLokal = lokal.filter((b) => !geladeneIds.has(b.id))
+  return [...geladen, ...nurLokal]
+}
+
+/**
  * Sortiert alle Buchungen chronologisch und teilt sie an `heute` (ISO-Datum)
  * in "anstehend" (Datum >= heute, nächste zuerst) und "vergangen"
  * (Datum < heute, jüngste zuerst) auf (CLVN-023).

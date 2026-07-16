@@ -13,6 +13,8 @@ function raeumeFindenTree(ctx: Partial<LayoutContext> = {}) {
     standortId: "koeln",
     setStandortId: () => {},
     buchungen: [],
+    buchungenLoading: false,
+    buchungenError: null,
     bucheRaum: async () => ({}) as Buchung,
     zeit: "09:00",
     setZeit: () => {},

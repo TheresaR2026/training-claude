@@ -10,6 +10,18 @@ const wochentage = [
   "Samstag",
 ]
 
+/**
+ * Liefert ein Datum als ISO-Datum "yyyy-mm-dd" (lokale Zeitzone). Ohne Argument
+ * das heutige Datum – dient der Trennung anstehender von vergangenen Buchungen
+ * (CLVN-023). Als Argument überschreibbar, damit die Logik testbar bleibt.
+ */
+export function heuteIso(datum: Date = new Date()): string {
+  const jahr = datum.getFullYear()
+  const monat = String(datum.getMonth() + 1).padStart(2, "0")
+  const tag = String(datum.getDate()).padStart(2, "0")
+  return `${jahr}-${monat}-${tag}`
+}
+
 /** "2026-07-14" -> "14.07.2026" */
 export function formatDatum(iso: string): string {
   const [jahr, monat, tag] = iso.split("-")
